@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Parking Manager — Demo</title>
+
+  <!-- Bootstrap CSS  -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* main theme colors */
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --success: #06d6a0;
+      --danger: #ef476f;
+      --warning: #ffd166;
+      --dark: #1e1e2c;
+      --light: #f8f9fa;
+      --gray: #8d99ae;
+      --card-bg: #ffffff;
+      --body-bg: #f5f7fb;
+      --border-radius: 12px;
+      --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      
+
+      font-family: 'Inter',
+      sans-serif;
+    }
+
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--body-bg);
+      color: var(--dark);
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 1rem 0;
+      margin: 0;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-badge {
+      font-weight: 600;
+      border-radius: 50px;
+      padding: 8px 20px;
+      color: white;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .mode-entry {
+      background: var(--success);
+    }
+
+    .mode-exit {
+      background: var(--danger);
+    }
+
+    .card {
+      border: none;
+      border-radius: var(--border-radius);
+      background: var(--card-bg);
+      box-shadow: var(--box-shadow);
+      transition: var(--transition);
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+    }
+
+    .camera-box {
+      background: #000;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      height: 280px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-preview {
+      width: 100%;
+      height: 280px;
+      object-fit: contain;
+      background: #f8f9fa;
+      border-radius: var(--border-radius);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .stats-card {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      border-radius: var(--border-radius);
+      background: white;
+      transition: var(--transition);
+      border-left: 4px solid var(--primary);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stats-card.parked {
+      border-left-color: var(--success);
+    }
+
+    .stats-card.available {
+      border-left-color: var(--primary);
+    }
+
+    .stats-card.earnings {
+      border-left-color: var(--warning);
+    }
+
+    .stats-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .stats-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0.5rem 0;
+    }
+
+    .stats-card.parked .stats-num {
+      color: var(--success);
+    }
+
+    .stats-card.available .stats-num {
+      color: var(--primary);
+    }
+
+    .stats-card.earnings .stats-num {
+      color: var(--warning);
+    }
+
+    .stats-label {
+      font-size: 0.85rem;
+      color: var(--gray);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .floating-msg {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2000;
+    }
+
+    .slot-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      display: inline-block;
+    }
+
+    .slot-free {
+      background: rgba(6, 214, 160, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(6, 214, 160, 0.2);
+    }
+
+    .slot-occupied {
+      background: rgba(239, 71, 111, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 71, 111, 0.2);
+    }
+
+    .plate-display {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 2px;
+      font-weight: 700;
+      font-size: 1.8rem;
+      box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn {
+      border-radius: 8px;
+      font-weight: 500;
+      padding: 0.5rem 1.25rem;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-group .btn {
+      border-radius: 8px;
+    }
+
+    .btn-group .btn:first-child {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .btn-group .btn:last-child {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .detection-card {
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+
+    .detection-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .parking-history {
+      max-height: 400px;
+      overflow: auto;
+    }
+
+    .parking-history thead {
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 10;
+    }
+
+    .table th {
+      font-weight: 600;
+      color: var(--gray);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-top: none;
+      padding: 1rem 0.75rem;
+    }
+
+    .table td {
+      padding: 1rem 0.75rem;
+      vertical-align: middle;
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .table tbody tr {
+      transition: var(--transition);
+    }
+
+    .table tbody tr:hover {
+      background: rgba(67, 97, 238, 0.03);
+    }
+
+    .alert-custom {
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      background: white;
+      color: var(--dark);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      min-width: 300px;
+    }
+
+    .alert-custom.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .alert-custom.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .alert-custom.info {
+      border-left: 4px solid var(--primary);
+    }
+
+    .parked-vehicle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+    }
+
+    .parked-vehicle:hover {
+      background: rgba(67, 97, 238, 0.03);
+    }
+
+    .parked-vehicle:last-child {
+      border-bottom: none;
+    }
+
+    .parked-list {
+      max-height: 300px;
+      overflow: auto;
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: var(--primary);
+    }
+
+    /* Parked Vehicle Search */
+    .parked-search-wrapper {
+      position: relative;
+      padding: 1rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .parked-search-input {
+      width: 100%;
+      padding: 10px 12px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #f8f9fa;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+
+    .parked-search-input:focus {
+      outline: none;
+      background: white;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+
+    .parking-mode-card .card-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .parked-list {
+      min-height: 340px;
+    }
+
+    @media (max-width: 768px) {
+
+      /* mobile adjustments */
+      .camera-box,
+      .canvas-preview {
+        height: 200px;
+      }
+
+      .stats-num {
+        font-size: 1.5rem;
+      }
+
+      .plate-display {
+        font-size: 1.5rem;
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <!-- Title -->
+      <div class="d-flex align-items-center gap-4">
+        <span class="navbar-brand">
+          <i class="fas fa-parking"></i> Smart Parking Manager
+        </span>
+
+        <a href="/s" class="text-white text-decoration-none fw-semibold">
+          Dashboard
+        </a>
+
+        <a href="/slots" class="text-white text-decoration-none fw-semibold">
+          Slot Layout
+        </a>
+
+        <a href="/analytics" class="text-white text-decoration-none fw-semibold">
+          Analytics
+        </a>
+
+      </div>
+
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <!-- Total slots -->
+        <div class="text-white small d-none d-md-block">Total Slots: <span id="totalSlots" class="fw-bold">-</span>
+        </div>
+        <!-- Entry mode -->
+        <div id="modeIndicator" class="mode-badge mode-entry"><i class="fas fa-sign-in-alt me-1"></i> ENTRY MODE</div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <!-- Stats Section -->
+    <div class="row g-4 mb-5  ">
+      <div class="col-md-4">
+        <div class="stats-card parked">
+          <!-- Number of parked cars -->
+          <div class="stats-label"><i class="fas fa-car me-1"></i> Currently Parked</div>
+          <div id="statParked" class="stats-num">0</div>
+          <div class="text-muted small">vehicles in parking</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stats-card available">
+          <!-- Avilable slots-->
+          <div class="stats-label"><i class="fas fa-parking me-1"></i> Available Slots</div>
+          <div id="statAvailable" class="stats-num">0</div>
+          <div class="text-muted small">out of <span id="totalSlotsStats">-</span> total</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stats-card earnings">
+          <!-- Todays earnings -->
+          <div class="stats-label"><i class="fas fa-rupee-sign me-1"></i> Earnings Today</div>
+          <div id="statEarnings" class="stats-num">₹0</div>
+          <div class="text-muted small">total revenue</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Left column -->
+      <!-- The camera and cropped plate preview part -->
+      <div class="col-lg-7 d-flex flex-column gap-4">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="section-title">
+              <!-- camera title -->
+              <i class="fas fa-camera"></i> Camera & Detection
+            </div>
+            <div>
+              <!-- Capture button -->
+              <!-- spacebar also triggers capture for faster workflow -->
+              <button id="captureBtn" class="btn btn-primary btn-sm"><i class="fas fa-camera me-1"></i> Capture</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <!-- Camera preview -->
+              <div class="col-md-6">
+                <div class="camera-box">
+                  <video id="video" autoplay playsinline muted
+                    style="width:100%; height:100%; object-fit:cover;"></video>
+                  <div class="position-absolute text-white small bg-dark bg-opacity-50 px-2 py-1 rounded"
+                    style="bottom: 10px; left: 10px;">
+                    <i class="fas fa-video me-1"></i> Live Feed
+                  </div>
+                </div>
+              </div>
+              <!-- Cropped plate preview -->
+              <div class="col-md-6">
+                <canvas id="previewCanvas" class="canvas-preview"></canvas>
+                <div class="text-center mt-2 text-muted small">
+                  <i class="fas fa-image me-1"></i> Plate Preview
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-3" id="detectionsRow"></div>
+
+
+          </div>
+        </div>
+        <!-- Vehicle Access Control -->
+        <div class="card">
+          <div class="card-header">
+            <div class="section-title">
+              <i class="fas fa-user-shield"></i> Vehicle Access Control
+            </div>
+          </div>
+
+          <div class="card-body">
+            <label class="form-label small text-muted">
+              Block / Whitelist Any Plate
+            </label>
+
+            <div class="input-group mb-2">
+              <input id="blockPlateInput" type="text" class="form-control" placeholder="Enter plate (e.g. MH01AB1234)">
+
+              <button class="btn btn-danger" onclick="manualSetStatus('BLACKLIST')">
+                <i class="fas fa-ban me-1"></i> Block
+              </button>
+
+              <button class="btn btn-success" onclick="manualSetStatus('WHITELIST')">
+                <i class="fas fa-check me-1"></i> Allow
+              </button>
+            </div>
+
+            <div class="small text-muted">
+              Blocking prevents entry even if vehicle is not currently parked.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="section-title">
+              <i class="fas fa-shield-alt"></i> System Health
+            </div>
+          </div>
+          <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><i class="fas fa-video me-2 text-muted"></i> Camera</div>
+              <span class="badge bg-success">Online</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><i class="fas fa-server me-2 text-muted"></i> API Server</div>
+              <span class="badge bg-success">Connected</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div><i class="fas fa-database me-2 text-muted"></i> Database</div>
+              <span class="badge bg-success">Active</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <div><i class="fas fa-brain me-2 text-muted"></i> OCR Engine</div>
+              <span class="badge bg-success">Ready</span>
+            </div>
+
+          </div>
+        </div>
+
+
+
+      </div>
+
+
+
+      <!-- Right column -->
+      <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="card h-100 parking-mode-card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="section-title">
+              <!--Title -->
+              <i class="fas fa-cogs"></i> Parking Mode
+            </div>
+            <div class="btn-group btn-group-sm">
+              <!-- Buttons to switch between entry and exit mode -->
+              <button id="entryModeBtn" class="btn btn-outline-success active"><i class="fas fa-sign-in-alt me-1"></i>
+                Entry</button>
+              <button id="exitModeBtn" class="btn btn-outline-danger"><i class="fas fa-sign-out-alt me-1"></i>
+                Exit</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="plate-display">
+              <!-- For ocr text-->
+              <div id="ocrPlate">—</div>
+              <!-- For ocr confidence-->
+              <div id="ocrConfidence" class="small mt-1 opacity-75"></div>
+            </div>
+
+            <div class="mb-5">
+              <!-- For manual plat entering-->
+              <label class="form-label small text-muted">Manual Plate Entry</label>
+              <div class="input-group">
+                <input id="manualPlateInput" type="text" class="form-control"
+                  placeholder="Enter plate (e.g. MH01AB1234)" />
+                <!-- BUTTON FOR MANUAL ENTRY-->
+                <button id="manualAddBtn" class="btn btn-outline-primary"><i class="fas fa-plus"></i></button>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <!-- BUTTON FOR AUTO RECOGNISED PLATE ENTRY-->
+              <button id="registerBtn" class="btn btn-success"><i class="fas fa-check-circle me-1"></i> Register
+                Vehicle</button>
+              <!-- To clear text feed-->
+              <button id="clearOcr" class="btn btn-outline-secondary"><i class="fas fa-eraser me-1"></i>
+                Clear</button>
+            </div>
+          </div>
+        </div>
+
+
+
+        <div class="card">
+          <!-- Currently parked vehicles-->
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="section-title">
+              <i class="fas fa-car-side"></i> Currently Parked Vehicles
+            </div>
+            <!-- Refresh button-->
+            <button id="refreshBtn" class="btn btn-outline-secondary btn-sm"><i class="fas fa-sync-alt"></i></button>
+          </div>
+          <div class="card-body p-0">
+            <div class="parked-search-wrapper">
+              <i class="fas fa-search search-icon"></i>
+              <input type="text" id="parkedSearchInput" class="parked-search-input"
+                placeholder="Search parked vehicle...">
+            </div>
+
+
+            <!-- List of parked vehicles -->
+            <div id="parkedList" class="parked-list">
+              <div class="text-center py-4 text-muted">
+                <i class="fas fa-car fa-2x mb-2 d-block"></i>
+                No vehicles currently parked
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+
+      </div>
+
+      <!-- Full width history -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="section-title">
+              <i class="fas fa-history"></i> Parking History
+            </div>
+            <div>
+              <!-- Export to csv button -->
+              <button id="exportBtn" class="btn btn-outline-primary btn-sm"><i class="fas fa-download me-1"></i>
+                Export
+                CSV</button>
+            </div>
+          </div>
+          <div class="card-body p-5">
+            <div class="parking-history">
+              <table class="table table-hover mb-0">
+                <!-- Table headings-->
+                <thead class="table-light">
+                  <tr>
+                    <th>Plate</th>
+                    <th>Slot</th>
+                    <th>Entry Time</th>
+                    <th>Exit Time</th>
+                    <th class="text-end">Fee</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTable">
+                  <tr>
+                    <!-- Table rows containing parking details -->
+                    <td colspan="5" class="text-center py-4 text-muted">No parking records found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastHolder" class="floating-msg"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // global state
+    let mode = 'entry';
+    let lastOcr = null;
+    const totalSlotsEl = document.getElementById('totalSlots');
+
+    // dom elements
+    const modeIndicator = document.getElementById('modeIndicator');
+    const entryModeBtn = document.getElementById('entryModeBtn');
+    const exitModeBtn = document.getElementById('exitModeBtn');
+    const video = document.getElementById('video');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const ctx = previewCanvas.getContext('2d');
+    const captureBtn = document.getElementById('captureBtn');
+    const manualAddBtn = document.getElementById('manualAddBtn');
+    const manualPlateInput = document.getElementById('manualPlateInput');
+    const registerBtn = document.getElementById('registerBtn');
+    const clearBtn = document.getElementById('clearOcr');
+    const statParked = document.getElementById('statParked');
+    const statAvailable = document.getElementById('statAvailable');
+    const statEarnings = document.getElementById('statEarnings');
+    const totalSlotsStats = document.getElementById('totalSlotsStats');
+    const parkedList = document.getElementById('parkedList');
+    const historyTable = document.getElementById('historyTable');
+
+    function setMode(m) {
+      mode = m;
+      // console.log('mode:', m);
+      modeIndicator.textContent = m.toUpperCase() + " MODE";
+      modeIndicator.className = 'mode-badge ' + (m === 'entry' ? 'mode-entry' : 'mode-exit');
+      entryModeBtn.classList.toggle('active', m === 'entry');
+      exitModeBtn.classList.toggle('active', m === 'exit');
+      showToast('Mode switched to: ' + m.toUpperCase(), 'info');
+    }
+    entryModeBtn.onclick = () => setMode('entry');
+    exitModeBtn.onclick = () => setMode('exit');
+
+    async function startCam() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
+        video.srcObject = stream;
+      } catch (e) {
+        showToast('Camera not accessible — use manual entry for demo', 'error');
+      }
+    }
+
+    function captureFrame() {
+      const w = video.videoWidth || 640;
+      const h = video.videoHeight || 480;
+      previewCanvas.width = w;
+      previewCanvas.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      return previewCanvas.toDataURL('image/jpeg', 0.9);
+    }
+
+    captureBtn.onclick = async () => {
+      captureBtn.disabled = true;
+      // console.log('capturing...');
+      captureBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Processing...';
+      try {
+        const image = captureFrame(); // full frame
+        const res = await fetch('/api/capture', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image, mode })
+        });
+        const j = await res.json();
+        // console.log(j);
+
+        if (!j.detections || j.detections.length === 0) {
+          showToast('No plates detected', 'error');
+          previewCanvas.width = video.videoWidth;
+          previewCanvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0);
+          return;
+        }
+
+        const det = j.detections[0];
+        lastOcr = { plate: det.plate, confidence: det.confidence };
+        updateOcr();
+
+        // Populate manual input with auto detected text
+        manualPlateInput.value = det.plate;
+
+        showDetectionCard(det);
+        showToast('Vehicle detected: ' + det.plate, 'success');
+
+        // Draw cropped plate on canvas with auto-resize
+        const img = new Image();
+        img.onload = () => {
+          // Maintain aspect ratio and fit canvas
+          const maxW = previewCanvas.parentElement.offsetWidth;
+          const maxH = 280; // same as your CSS camera-box height
+          let ratio = Math.min(maxW / img.width, maxH / img.height);
+          previewCanvas.width = img.width * ratio;
+          previewCanvas.height = img.height * ratio;
+
+          ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+          ctx.drawImage(img, 0, 0, previewCanvas.width, previewCanvas.height);
+        };
+        img.src = det.crop;
+
+      } catch (e) {
+        console.error(e);
+        showToast('Capture failed', 'error');
+      } finally {
+        captureBtn.disabled = false;
+        captureBtn.innerHTML = '<i class="fas fa-camera me-1"></i> Capture';
+      }
+    };
+
+
+    function showDetectionCard(detection) {
+      const detectionsRow = document.getElementById('detectionsRow');
+      detectionsRow.innerHTML = `
+        <div class="col-12">
+          <div class="detection-card">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-1">License Plate Detected</h6>
+<!--  This is for confidence Removed because the confidence is not consistent even tho the text is correct   <div class="text-muted small">Confidence: ${Math.round(detection.confidence * 100)}%</div>-->
+              </div>
+              <div class="text-end">
+                <div class="fw-bold text-primary">${detection.plate}</div>
+                <div class="small text-muted">Bounding Box: [${detection.bbox.join(', ')}]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOcr() {
+      document.getElementById('ocrPlate').textContent = lastOcr?.plate || '—';
+      document.getElementById('ocrConfidence').textContent = '';
+    }
+
+    manualAddBtn.onclick = async () => {
+      const plate = manualPlateInput.value.trim().toUpperCase();
+      if (!plate) return showToast('Please enter a license plate', 'error');
+      lastOcr = { plate, confidence: 1.0 };
+      updateOcr();
+      // auto register after manual add
+      await registerPlate(plate);
+      manualPlateInput.value = '';
+    };
+
+    registerBtn.onclick = async () => {
+      if (!lastOcr || !lastOcr.plate) return showToast('No plate to register', 'error');
+      await registerPlate(lastOcr.plate);
+    };
+
+    clearBtn.onclick = () => {
+      lastOcr = null;
+      updateOcr();
+      document.getElementById('detectionsRow').innerHTML = '';
+    };
+    async function manualSetStatus(status) {
+      const plate = document.getElementById('blockPlateInput').value.trim().toUpperCase();
+      if (!plate) return showToast('Please enter a plate', 'error');
+
+      try {
+        const res = await fetch('/api/vehicle/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plate: plate, status: status })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: 'Server error' }));
+          return showToast(err.error || 'Failed to update status', 'error');
+        }
+        const data = await res.json();
+        showToast(`Status ${data.new_status} set for ${data.plate}`, 'success');
+        // optionally clear field:
+        document.getElementById('blockPlateInput').value = '';
+        // refresh dashboard so stats / history update
+        loadDashboard();
+      } catch (e) {
+        console.error(e);
+        showToast('Network error', 'error');
+      }
+    }
+
+    // Keep existing setStatus(plate,status) for buttons in history; reuse it
+    async function setStatus(plate, status) {
+      try {
+        const res = await fetch("/api/vehicle/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plate: plate, status: status })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: 'Server error' }));
+          return showToast(err.error || 'Failed to update status', 'error');
+        }
+        const d = await res.json();
+        showToast("Status updated for " + d.plate, "success");
+        loadDashboard();
+      } catch (e) {
+        console.error(e);
+        showToast('Network error', 'error');
+      }
+    }
+
+    async function registerPlate(plate) {
+      try {
+        if (mode === 'entry') {
+          const res = await fetch('/api/entry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plate, camera: 'webcam' }) });
+          const j = await res.json();
+          if (!res.ok) return showToast(j.error || 'Entry failed', 'error');
+          showToast(`Vehicle ${plate} entered — Assigned to Slot ${j.slot}`, 'success');
+        } else {
+          const res = await fetch('/api/exit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plate })
+          });
+
+          const j = await res.json();
+          if (!res.ok) return showToast(j.error || 'Exit failed', 'error');
+
+          showToast(`Vehicle ${plate} exited — Fee: ₹${j.fee}`, 'success');
+
+          //AUTO OPEN RECEIPT
+          window.open(`/api/receipt/${plate}`, '_blank');
+        }
+
+        loadDashboard();
+      } catch (e) {
+        console.error(e);
+        showToast('Registration error', 'error');
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const [cur, hist, stats] = await Promise.all([
+          fetch('/api/vehicles/current').then(r => r.json()),
+          fetch('/api/history').then(r => r.json()),
+          fetch('/api/stats').then(r => r.json())
+        ]);
+        renderParked(cur.vehicles || []);
+        renderHistory(hist.history || []);
+        statParked.textContent = stats.parked_count;
+        statAvailable.textContent = stats.available_slots;
+        statEarnings.textContent = '₹' + stats.earnings_today;
+        totalSlotsEl.textContent = stats.total_slots;
+        totalSlotsStats.textContent = stats.total_slots;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderParked(list) {
+      parkedList.innerHTML = '';
+      if (!list.length) {
+        parkedList.innerHTML = `
+          <div class="text-center py-4 text-muted">
+            <i class="fas fa-car fa-2x mb-2 d-block"></i>
+            No vehicles currently parked
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'parked-vehicle';
+        const slotBadge = `<span class="slot-pill ${v.slot ? 'slot-occupied' : 'slot-free'}">Slot ${v.slot || '-'}</span>`;
+        div.innerHTML = `
+          <div>
+            <div class="fw-bold">${v.plate}</div>
+            <div class="small text-muted">${formatDateTime(v.entry_time)}</div>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <div>${slotBadge}</div>
+            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-sign-out-alt"></i></button>
+          </div>
+        `;
+        div.querySelector('button').onclick = async () => {
+          if (!confirm('Mark exit for vehicle ' + v.plate + '?')) return;
+          await fetch('/api/exit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plate: v.plate }) });
+          loadDashboard();
+        };
+        parkedList.appendChild(div);
+      });
+    }
+
+    function renderHistory(rows) {
+      if (!rows.length) {
+        historyTable.innerHTML =
+          '<tr>' +
+          '<td colspan="6" class="text-center py-4 text-muted">No parking records found</td>' +
+          '</tr>';
+        return;
+      }
+
+      historyTable.innerHTML = rows.map(r =>
+        '<tr>' +
+        '<td class="fw-bold">' + r.plate + '</td>' +
+        '<td><span class="slot-pill ' + (r.exit_time ? 'slot-free' : 'slot-occupied') + '">' + (r.slot || '-') + '</span></td>' +
+        '<td>' + formatDateTime(r.entry_time) + '</td>' +
+        '<td>' + (r.exit_time ? formatDateTime(r.exit_time) : '-') + '</td>' +
+        '<td class="text-end fw-bold">' + (r.fee ? '₹' + r.fee : '-') + '</td>' +
+        '<td>' +
+        '<button class="btn btn-sm btn-danger" onclick="setStatus(\'' + r.plate + '\',\'BLACKLIST\')">Blacklist</button> ' +
+        '<button class="btn btn-sm btn-success" onclick="setStatus(\'' + r.plate + '\',\'WHITELIST\')">Whitelist</button>' +
+        '</td>' +
+        '</tr>'
+      ).join('');
+    }
+
+
+    function formatDateTime(isoString) {
+      if (!isoString) return '-';
+      const date = new Date(isoString);
+      return date.toLocaleString();
+    }
+
+    function showToast(msg, type = 'info', ms = 3000) {
+      const d = document.createElement('div');
+      d.className = `alert-custom ${type} mb-2`;
+
+      let icon = 'info-circle';
+      if (type === 'success') icon = 'check-circle';
+      if (type === 'error') icon = 'exclamation-circle';
+
+      d.innerHTML = `
+        <i class="fas fa-${icon} text-${type}"></i>
+        <div>${msg}</div>
+      `;
+
+      document.getElementById('toastHolder').appendChild(d);
+      setTimeout(() => d.remove(), ms);
+    }
+
+    document.getElementById('exportBtn').onclick = async () => {
+      const j = await fetch('/api/history').then(r => r.json());
+      const rows = [['Plate', 'Slot', 'Entry', 'Exit', 'Fee']];
+      j.history.forEach(h => rows.push([h.plate, h.slot || '', h.entry_time, h.exit_time || '', h.fee || '']));
+      const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'parking_history.csv';
+      a.click();
+      showToast('CSV exported successfully', 'success');
+    };
+
+    document.getElementById('refreshBtn').onclick = loadDashboard;
+    function setStatus(plate, status) {
+      fetch("/api/vehicle/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plate: plate, status: status })
+      })
+        .then(r => r.json())
+        .then(d => {
+          showToast("Status updated for " + plate, "success");
+        });
+    }
+
+    document.getElementById('parkedSearchInput')
+      .addEventListener('input', function () {
+
+        const searchValue = this.value.toLowerCase();
+        const vehicles = document.querySelectorAll('.parked-vehicle');
+
+        vehicles.forEach(vehicle => {
+          const plate = vehicle.querySelector('.fw-bold')
+            .textContent
+            .toLowerCase();
+
+          if (plate.includes(searchValue)) {
+            vehicle.style.display = 'flex';
+          } else {
+            vehicle.style.display = 'none';
+          }
+        });
+      });
+
+
+    // start
+    startCam();
+    setMode('entry');
+    loadDashboard();
+
+    // Auto-refresh dashboard every 10 seconds
+    setInterval(loadDashboard, 10000);
+
+    // added spacebar to trigger capture makes it easy to capture then clicking the button
+    document.addEventListener('keydown', function (e) {
+      // Check if spacebar is pressed and no input field is active
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault(); // Prevent page scrolling
+        captureBtn.click(); // Trigger the capture button programmatically
+      }
+    });
+
+
+
+  </script>
+
+</body>
+
+</html>

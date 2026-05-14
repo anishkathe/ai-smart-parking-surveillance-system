@@ -1,0 +1,8 @@
+Flask
+opencv-python
+numpy
+pytesseract
+ultralytics
+Pillow
+qrcode
+reportlab
